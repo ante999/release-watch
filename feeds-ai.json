@@ -1,0 +1,446 @@
+{
+  "categories": [
+    {
+      "id": "platform",
+      "label": "大手プラットフォーム"
+    },
+    {
+      "id": "lab",
+      "label": "AIラボ・専業"
+    },
+    {
+      "id": "creative",
+      "label": "生成AI・クリエイティブ"
+    },
+    {
+      "id": "dev",
+      "label": "開発・オープンソース"
+    },
+    {
+      "id": "japan",
+      "label": "日本"
+    }
+  ],
+  "feeds": [
+    {
+      "id": "google-ai",
+      "name": "Google AI",
+      "category": "platform",
+      "feed_url": "https://blog.google/technology/ai/rss/",
+      "site_url": "https://blog.google/technology/ai/",
+      "cap": 15,
+      "enabled": true
+    },
+    {
+      "id": "meta-ai",
+      "name": "Meta AI",
+      "category": "platform",
+      "feed_url": "https://engineering.fb.com/feed/",
+      "site_url": "https://ai.meta.com/blog/",
+      "cap": 10,
+      "enabled": true,
+      "note": "ai.meta.com/blog に公式フィードが無いため、Meta公式Engineeringブログを採用"
+    },
+    {
+      "id": "microsoft-azure-ai",
+      "name": "Microsoft Azure AI",
+      "category": "platform",
+      "feed_url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/feed/",
+      "site_url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/",
+      "cap": 10,
+      "enabled": true,
+      "note": "旧Microsoft AIブログRSSは410終了のため、Azure公式ブログのAI+MLカテゴリを採用"
+    },
+    {
+      "id": "amazon-aws-ml",
+      "name": "Amazon AWS Machine Learning",
+      "category": "platform",
+      "feed_url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+      "site_url": "https://aws.amazon.com/blogs/machine-learning/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "nvidia-ai",
+      "name": "NVIDIA AI",
+      "category": "platform",
+      "feed_url": "https://developer.nvidia.com/blog/category/generative-ai/feed",
+      "site_url": "https://developer.nvidia.com/blog/category/generative-ai/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "apple-ml",
+      "name": "Apple Machine Learning Research",
+      "category": "platform",
+      "feed_url": "https://machinelearning.apple.com/rss.xml",
+      "site_url": "https://machinelearning.apple.com/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "adobe-firefly",
+      "name": "Adobe Firefly",
+      "category": "platform",
+      "feed_url": "https://blog.adobe.com/en/topics/firefly/rss.xml",
+      "site_url": "https://www.adobe.com/products/firefly.html",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式ブログ等の候補パスが404で、取得可能な公式RSS/Atomを確認できなかったため無効"
+    },
+    {
+      "id": "salesforce-ai",
+      "name": "Salesforce AI",
+      "category": "platform",
+      "feed_url": "https://www.salesforce.com/news/feed/",
+      "site_url": "https://www.salesforce.com/news/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "ibm-research",
+      "name": "IBM Research",
+      "category": "platform",
+      "feed_url": "https://research.ibm.com/rss",
+      "site_url": "https://research.ibm.com/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "sap-ai",
+      "name": "SAP AI",
+      "category": "platform",
+      "feed_url": "https://news.sap.com/topics/artificial-intelligence/feed/",
+      "site_url": "https://news.sap.com/topics/artificial-intelligence/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "databricks",
+      "name": "Databricks",
+      "category": "platform",
+      "feed_url": "https://www.databricks.com/feed",
+      "site_url": "https://www.databricks.com/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "category": "lab",
+      "feed_url": "https://openai.com/news/rss.xml",
+      "site_url": "https://openai.com/news/",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSは約900KBと大きいためcapを10に設定"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "category": "lab",
+      "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
+      "site_url": "https://www.anthropic.com/news",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSが無いため、公式ニュースルームから生成されるコミュニティ維持フィードを代替採用。非公式のため停止・遅延の可能性あり"
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "category": "lab",
+      "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_xainews.xml",
+      "site_url": "https://x.ai/news",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-09で、更新遅延の可能性あり"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "lab",
+      "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_perplexity_hub.xml",
+      "site_url": "https://www.perplexity.ai/hub/blog",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-10で、更新遅延の可能性あり"
+    },
+    {
+      "id": "mistral-ai",
+      "name": "Mistral AI",
+      "category": "lab",
+      "feed_url": "https://mistral.ai/news/rss",
+      "site_url": "https://mistral.ai/news/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "cohere",
+      "name": "Cohere",
+      "category": "lab",
+      "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_cohere.xml",
+      "site_url": "https://cohere.com/blog",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式ブログに取得可能なRSSが無いため、公式ブログから生成されるコミュニティ維持フィードを代替採用"
+    },
+    {
+      "id": "stability-ai",
+      "name": "Stability AI",
+      "category": "lab",
+      "feed_url": "https://stability.ai/news-updates?format=rss",
+      "site_url": "https://stability.ai/news-updates",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSは取得可能。検証時点の最新記事は2026-05"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "category": "lab",
+      "feed_url": "https://github.com/deepseek-ai/DeepSeek-R1/releases.atom",
+      "site_url": "https://www.deepseek.com/",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式ニュースRSSを確認できないため、公式GitHubのDeepSeek-R1 Releases Atomを代替採用（検証時点で1件）"
+    },
+    {
+      "id": "alibaba-qwen",
+      "name": "Alibaba Qwen",
+      "category": "lab",
+      "feed_url": "https://qwenlm.github.io/blog/index.xml",
+      "site_url": "https://qwenlm.github.io/blog/",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式ブログRSSは取得可能。検証時点の最新記事は2025-09"
+    },
+    {
+      "id": "moonshot-ai",
+      "name": "Moonshot AI (Kimi)",
+      "category": "lab",
+      "feed_url": "https://www.moonshot.ai/blog/rss.xml",
+      "site_url": "https://www.moonshot.ai/",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式ブログRSS候補はHTMLを返し、GitHub Releases Atomも記事0件のため無効"
+    },
+    {
+      "id": "zhipu-ai",
+      "name": "Zhipu AI (GLM)",
+      "category": "lab",
+      "feed_url": "https://www.zhipuai.cn/news/rss.xml",
+      "site_url": "https://www.zhipuai.cn/",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式RSS候補が404で、GitHub Releases Atomも記事0件のため無効"
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "category": "lab",
+      "feed_url": "https://www.minimax.io/news/rss.xml",
+      "site_url": "https://www.minimax.io/news",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式RSS候補が404で、GitHub Releases Atomも記事0件のため無効"
+    },
+    {
+      "id": "writer",
+      "name": "Writer",
+      "category": "lab",
+      "feed_url": "https://writer.com/feed/",
+      "site_url": "https://writer.com/blog/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "runway",
+      "name": "Runway",
+      "category": "creative",
+      "feed_url": "https://runway.com/news/rss.xml",
+      "site_url": "https://runway.com/news",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式ニュース/ブログのRSS候補が404のため無効"
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney",
+      "category": "creative",
+      "feed_url": "https://updates.midjourney.com/rss/",
+      "site_url": "https://updates.midjourney.com/",
+      "cap": 10,
+      "enabled": false,
+      "note": "更新ページがログイン画面へ遷移し、取得可能な公式RSSを確認できなかったため無効"
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "category": "creative",
+      "feed_url": "https://elevenlabs.io/blog/rss.xml",
+      "site_url": "https://elevenlabs.io/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "suno",
+      "name": "Suno",
+      "category": "creative",
+      "feed_url": "https://suno.com/blog/rss.xml",
+      "site_url": "https://suno.com/blog",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSは取得可能。検証時点の最新記事は2025-11"
+    },
+    {
+      "id": "black-forest-labs",
+      "name": "Black Forest Labs (FLUX)",
+      "category": "creative",
+      "feed_url": "https://bfl.ai/blog/rss.xml",
+      "site_url": "https://bfl.ai/blog",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式RSS候補が404で、GitHub Releases Atomも記事0件のため無効"
+    },
+    {
+      "id": "pika",
+      "name": "Pika",
+      "category": "creative",
+      "feed_url": "https://pika.art/blog/feed.xml",
+      "site_url": "https://pika.art/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "hugging-face",
+      "name": "Hugging Face",
+      "category": "dev",
+      "feed_url": "https://huggingface.co/blog/feed.xml",
+      "site_url": "https://huggingface.co/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "langchain",
+      "name": "LangChain",
+      "category": "dev",
+      "feed_url": "https://www.langchain.com/blog/rss.xml",
+      "site_url": "https://www.langchain.com/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "category": "dev",
+      "feed_url": "https://github.blog/changelog/label/copilot/feed/",
+      "site_url": "https://github.blog/changelog/",
+      "cap": 15,
+      "enabled": true
+    },
+    {
+      "id": "replit",
+      "name": "Replit",
+      "category": "dev",
+      "feed_url": "https://blog.replit.com/feed.xml",
+      "site_url": "https://blog.replit.com/",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式ブログRSS候補が403のため無効"
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "category": "dev",
+      "feed_url": "https://groq.com/blog/rss.xml",
+      "site_url": "https://groq.com/blog",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式ブログ/変更履歴のRSS候補が404のため無効"
+    },
+    {
+      "id": "together-ai",
+      "name": "Together AI",
+      "category": "dev",
+      "feed_url": "https://www.together.ai/blog/rss.xml",
+      "site_url": "https://www.together.ai/blog",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式RSSは取得可能。検証時点の最新記事は2026-07"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "dev",
+      "feed_url": "https://ollama.com/blog/rss.xml",
+      "site_url": "https://ollama.com/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "category": "dev",
+      "feed_url": "https://pytorch.org/feed/",
+      "site_url": "https://pytorch.org/blog/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow",
+      "category": "dev",
+      "feed_url": "https://blog.tensorflow.org/feeds/posts/default",
+      "site_url": "https://blog.tensorflow.org/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "vercel-ai",
+      "name": "Vercel AI",
+      "category": "dev",
+      "feed_url": "https://vercel.com/atom",
+      "site_url": "https://vercel.com/blog",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "preferred-networks",
+      "name": "Preferred Networks",
+      "category": "japan",
+      "feed_url": "https://note.com/pfn/rss",
+      "site_url": "https://www.preferred.jp/ja/news/",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式サイトにRSSが無いため、公式noteのRSSを代替採用（検証時点で2件、最新2026-04）"
+    },
+    {
+      "id": "sakana-ai",
+      "name": "Sakana AI",
+      "category": "japan",
+      "feed_url": "https://sakana.ai/feed.xml",
+      "site_url": "https://sakana.ai/blog/",
+      "cap": 10,
+      "enabled": true
+    },
+    {
+      "id": "elyza",
+      "name": "ELYZA",
+      "category": "japan",
+      "feed_url": "https://note.com/elyza/rss",
+      "site_url": "https://elyza.ai/news/",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式サイトにRSSが無く、公式note RSSも最新記事が2024-06で古いため無効"
+    },
+    {
+      "id": "rinna",
+      "name": "rinna",
+      "category": "japan",
+      "feed_url": "https://rinna.co.jp/feed/",
+      "site_url": "https://rinna.co.jp/news/",
+      "cap": 10,
+      "enabled": false,
+      "note": "公式サイトのRSS候補は接続切断、note RSSも記事0件のため無効"
+    }
+  ]
+}
