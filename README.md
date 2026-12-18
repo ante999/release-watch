@@ -4,7 +4,9 @@
 発表・リリース情報を RSS / Atom で集約し、JSON として公開するプロジェクト。
 
 表示ページは四国ITコンサルタントのサイト側（`/release-watch/`）にあり、
-ここで生成した `feed.json` を取得して表示する。脆弱性情報中心の
+ここで生成した `feed.json` を取得して表示する。AIサービス情報は
+`feeds-ai.json` から分離した `ai-feed.json` を生成し、サイト側
+`/ai-watch/` で表示する。脆弱性情報中心の
 セキュリティ情報統合ポータルとは別窓で、「上流の発表・リリース予定と履歴」を
 一元監視するためのもの。
 
@@ -15,17 +17,18 @@
 
 | ファイル | 役割 |
 |---|---|
-| `feeds.json` | 情報源の定義（カテゴリ、フィードURL、上限など） |
+| `feeds.json` | 発表ウォッチ情報源の定義（カテゴリ、フィードURL、上限など） |
+| `feeds-ai.json` | AIサービス情報ウォッチ情報源の定義 |
 | `collector.py` | フィード取得・正規化・JSON生成 |
 | `requirements.txt` | Python依存（feedparser） |
 | `.github/workflows/collect.yml` | 3時間ごとの定期収集と公開 |
 | `public/index.html` | 公開先のトップに置く説明ページ |
-| `public/feed.json` | 生成物（Git管理外。Actionsで生成して公開） |
+| `public/feed.json` / `public/ai-feed.json` | 生成物（Git管理外。Actionsで生成して公開） |
 | `tools/probe_feeds.py` | フィードURL候補の取得・パース検証用ツール |
 
 ## 情報源の追加・削除
 
-`feeds.json` の `feeds` 配列を編集する。各要素のフィールドは次のとおり。
+`feeds.json` または `feeds-ai.json` の `feeds` 配列を編集する。各要素のフィールドは次のとおり。
 
 | フィールド | 必須 | 説明 |
 |---|---|---|
@@ -51,10 +54,10 @@
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python collector.py
-# -> public/feed.json が生成される
+# -> public/feed.json と public/ai-feed.json が生成される
 ```
 
-オプション: `--feeds <path>`（定義ファイル）、`--output <path>`（出力先）。
+オプション: `--feeds <path>`（定義ファイル）、`--feeds-ai <path>`（AI定義ファイル。存在する場合のみ同じ出力フォルダへ `ai-feed.json` も生成）、`--output <path>`（出力先）。
 
 取得に失敗した情報源があっても全体は止まらず、`sources[].status` に
 `error` と理由が記録される。終了コードが非0になるのは定義ファイルが
@@ -108,7 +111,7 @@ python3 -m venv .venv
 - `.github/workflows/collect.yml` が3時間ごと（毎時17分基準で `17 */3 * * *`）と
   手動実行で collector を回し、`public/` を Pages へデプロイする。
 - 事前にリポジトリの Settings > Pages で Source を **GitHub Actions** にしておくこと。
-- 公開URLは `https://ante999.github.io/release-watch/feed.json`。
+- 公開URLは `https://ante999.github.io/release-watch/feed.json` と `https://ante999.github.io/release-watch/ai-feed.json`。
   表示ページ側の取得URL定数はこの値を指す。
 
 リポジトリを非公開にする場合は GitHub Pages が使えない。その場合は
