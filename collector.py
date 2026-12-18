@@ -172,6 +172,37 @@ def collect_one(feed_def: dict) -> tuple[dict, list[dict]]:
         if filtered:
             items = filtered
 
+    # リンク先ドメインの検証。記事リンクは公式サイト（site_url）のドメイン
+    # （または allowed_link_domains に明記したドメイン。GitHub Releases等）
+    # でなければならない。フィード自体のドメインは許可に含めない。
+    # 無関係なアカウントのフィードを誤って採用した場合（2026-12-18 の
+    # note.com/pfn 取り違え）や、外部サイトへの広告リンクをここで落とす。
+    site_host = urllib.parse.urlparse(feed_def.get("site_url", "")).netloc
+    allowed_domains = {site_host.removeprefix("www.")}
+    allowed_domains.update(feed_def.get("allowed_link_domains", []))
+    allowed_domains.discard("")
+
+    def link_domain_ok(link: str) -> bool:
+        host = urllib.parse.urlparse(link).netloc
+        # www 有無の違い（php.net と www.php.net）も同一ドメインとして扱う。
+        return any(
+            host == d or host.endswith("." + d) or d.endswith("." + host)
+            for d in allowed_domains
+        )
+
+    kept = [i for i in items if link_domain_ok(i["link"])]
+    dropped = len(items) - len(kept)
+    if dropped:
+        status["dropped_link_domain"] = dropped
+    if not kept:
+        status.update(
+            status="error",
+            error="記事リンクのドメインが公式サイトと一致しません"
+            "（情報源の取り違えの可能性）",
+        )
+        return status, []
+    items = kept
+
     items.sort(key=sort_key, reverse=True)
     cap = int(feed_def.get("cap", 15))
     items = items[:cap]
