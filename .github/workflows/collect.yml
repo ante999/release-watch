@@ -1,0 +1,60 @@
+# release-watch: RSS集約コレクタ
+#
+# 3時間ごとに feeds.json の全フィードを取得し、生成した feed.json を
+# GitHub Pages で公開する。
+#
+# 公開方式（GitHub Pages）に依存するのは次の部分:
+# - permissions の pages / id-token
+# - "Upload Pages artifact" と "Deploy to GitHub Pages" の2ステップ
+# リポジトリを非公開にする場合は GitHub Pages が使えないため、この2ステップを
+# R2 へのアップロード等に差し替える（collector 自体は公開方式に依存しない）。
+#
+# 前提: リポジトリの Settings > Pages で Source を "GitHub Actions" にしておくこと。
+name: Collect feeds
+
+on:
+  schedule:
+    # 3時間ごと（毎時ちょうどを避けて17分に実行）
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  collect-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect feeds
+        run: python collector.py --output public/feed.json
+
+      # ---- ここから公開方式（GitHub Pages）に依存するステップ ----
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      # ---- ここまで公開方式に依存するステップ ----
