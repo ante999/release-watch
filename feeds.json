@@ -95,7 +95,10 @@
       "id": "nextjs",
       "name": "Next.js",
       "note": "canaryリリースが大半を占めるため除外(全件除外になる場合は除外を無効化)",
-      "site_url": "https://nextjs.org/"
+      "site_url": "https://nextjs.org/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -106,7 +109,10 @@
       "id": "astro",
       "name": "Astro",
       "note": "公式ブログRSS(astro.build/rss.xml)は接続切断で取得不可のためGitHub Releasesを採用。パッケージ個別リリースを除外し本体(astro@x.y.z)を残す",
-      "site_url": "https://astro.build/"
+      "site_url": "https://astro.build/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -115,7 +121,10 @@
       "feed_url": "https://github.com/cakephp/cakephp/releases.atom",
       "id": "cakephp",
       "name": "CakePHP",
-      "site_url": "https://cakephp.org/"
+      "site_url": "https://cakephp.org/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -125,7 +134,10 @@
       "id": "ec-cube",
       "name": "EC-CUBE",
       "note": "ec-cube.net のフィードは403のためGitHub Releasesを採用",
-      "site_url": "https://www.ec-cube.net/"
+      "site_url": "https://www.ec-cube.net/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -162,7 +174,10 @@
       "id": "winscp",
       "name": "WinSCP",
       "note": "winscp.net のRSSは404のためGitHub Releasesを採用",
-      "site_url": "https://winscp.net/"
+      "site_url": "https://winscp.net/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -172,7 +187,10 @@
       "id": "nginx",
       "name": "Nginx",
       "note": "nginx.com ブログのフィードは記事0件のためGitHub Releasesを採用",
-      "site_url": "https://nginx.org/"
+      "site_url": "https://nginx.org/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -181,7 +199,10 @@
       "feed_url": "https://github.com/apache/httpd/releases.atom",
       "id": "apache-httpd",
       "name": "Apache HTTP Server",
-      "site_url": "https://httpd.apache.org/"
+      "site_url": "https://httpd.apache.org/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -192,7 +213,10 @@
       "id": "mysql",
       "name": "MySQL",
       "note": "Oracle公式ブログは403のためGitHub Releasesを採用。Cluster系リリースを除外",
-      "site_url": "https://www.mysql.com/"
+      "site_url": "https://www.mysql.com/",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "cap": 10,
@@ -255,11 +279,11 @@
       "cap": 10,
       "category": "cloud",
       "enabled": true,
-      "feed_url": "https://feeds.feedburner.com/GoogleOnlineSecurityBlog",
+      "feed_url": "https://blog.google/technology/safety-security/rss/",
       "id": "google-security",
       "name": "Google Security",
-      "note": "取得はできるが最新記事が2026-04-23で更新が止まっている模様",
-      "site_url": "https://security.googleblog.com/",
+      "note": "旧security.googleblog.comは2026-04-23を最後に更新停止のため、blog.googleのSafety & Securityへ差し替え（2026-12-18監査）",
+      "site_url": "https://blog.google/technology/safety-security/",
       "force_security": true
     },
     {
