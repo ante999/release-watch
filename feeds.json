@@ -1,0 +1,284 @@
+{
+  "categories": [
+    {
+      "id": "language",
+      "label": "言語・ランタイム"
+    },
+    {
+      "id": "framework",
+      "label": "フレームワーク・CMS・EC"
+    },
+    {
+      "id": "infra",
+      "label": "インフラ・OS・ツール"
+    },
+    {
+      "id": "db",
+      "label": "データベース"
+    },
+    {
+      "id": "cloud",
+      "label": "クラウド・プラットフォーム"
+    }
+  ],
+  "feeds": [
+    {
+      "cap": 15,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://www.php.net/feed.atom",
+      "id": "php",
+      "name": "PHP",
+      "site_url": "https://www.php.net/"
+    },
+    {
+      "cap": 10,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://www.ruby-lang.org/en/feeds/news.rss",
+      "id": "ruby",
+      "name": "Ruby",
+      "site_url": "https://www.ruby-lang.org/"
+    },
+    {
+      "cap": 10,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://blog.rust-lang.org/feed.xml",
+      "id": "rust",
+      "name": "Rust",
+      "site_url": "https://blog.rust-lang.org/"
+    },
+    {
+      "cap": 10,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://go.dev/blog/feed.atom",
+      "id": "go",
+      "name": "Go",
+      "site_url": "https://go.dev/"
+    },
+    {
+      "cap": 10,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://blogs.perl.org/atom.xml",
+      "id": "perl",
+      "name": "Perl",
+      "note": "perl.org 本体のRSSは404のため公式ブログ(blogs.perl.org)を採用",
+      "site_url": "https://www.perl.org/"
+    },
+    {
+      "cap": 15,
+      "category": "language",
+      "enabled": true,
+      "feed_url": "https://nodejs.org/en/feed/blog.xml",
+      "id": "nodejs",
+      "name": "Node.js",
+      "site_url": "https://nodejs.org/"
+    },
+    {
+      "cap": 10,
+      "category": "framework",
+      "enabled": true,
+      "feed_url": "https://wordpress.org/news/feed/",
+      "id": "wordpress",
+      "name": "WordPress",
+      "site_url": "https://wordpress.org/"
+    },
+    {
+      "cap": 10,
+      "category": "framework",
+      "enabled": true,
+      "exclude_pattern": "canary",
+      "feed_url": "https://github.com/vercel/next.js/releases.atom",
+      "id": "nextjs",
+      "name": "Next.js",
+      "note": "canaryリリースが大半を占めるため除外(全件除外になる場合は除外を無効化)",
+      "site_url": "https://nextjs.org/"
+    },
+    {
+      "cap": 10,
+      "category": "framework",
+      "enabled": true,
+      "exclude_pattern": "^@astrojs/",
+      "feed_url": "https://github.com/withastro/astro/releases.atom",
+      "id": "astro",
+      "name": "Astro",
+      "note": "公式ブログRSS(astro.build/rss.xml)は接続切断で取得不可のためGitHub Releasesを採用。パッケージ個別リリースを除外し本体(astro@x.y.z)を残す",
+      "site_url": "https://astro.build/"
+    },
+    {
+      "cap": 10,
+      "category": "framework",
+      "enabled": true,
+      "feed_url": "https://github.com/cakephp/cakephp/releases.atom",
+      "id": "cakephp",
+      "name": "CakePHP",
+      "site_url": "https://cakephp.org/"
+    },
+    {
+      "cap": 10,
+      "category": "framework",
+      "enabled": true,
+      "feed_url": "https://github.com/EC-CUBE/ec-cube/releases.atom",
+      "id": "ec-cube",
+      "name": "EC-CUBE",
+      "note": "ec-cube.net のフィードは403のためGitHub Releasesを採用",
+      "site_url": "https://www.ec-cube.net/"
+    },
+    {
+      "cap": 10,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://blog.centos.org/feed/",
+      "id": "centos",
+      "name": "CentOS",
+      "site_url": "https://www.centos.org/"
+    },
+    {
+      "cap": 10,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://www.docker.com/feed/",
+      "id": "docker",
+      "name": "Docker",
+      "site_url": "https://www.docker.com/"
+    },
+    {
+      "cap": 15,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://www.jenkins.io/rss.xml",
+      "id": "jenkins",
+      "name": "Jenkins",
+      "site_url": "https://www.jenkins.io/"
+    },
+    {
+      "cap": 10,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://github.com/winscp/winscp/releases.atom",
+      "id": "winscp",
+      "name": "WinSCP",
+      "note": "winscp.net のRSSは404のためGitHub Releasesを採用",
+      "site_url": "https://winscp.net/"
+    },
+    {
+      "cap": 10,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://github.com/nginx/nginx/releases.atom",
+      "id": "nginx",
+      "name": "Nginx",
+      "note": "nginx.com ブログのフィードは記事0件のためGitHub Releasesを採用",
+      "site_url": "https://nginx.org/"
+    },
+    {
+      "cap": 10,
+      "category": "infra",
+      "enabled": true,
+      "feed_url": "https://github.com/apache/httpd/releases.atom",
+      "id": "apache-httpd",
+      "name": "Apache HTTP Server",
+      "site_url": "https://httpd.apache.org/"
+    },
+    {
+      "cap": 10,
+      "category": "db",
+      "enabled": true,
+      "exclude_pattern": "^mysql-cluster",
+      "feed_url": "https://github.com/mysql/mysql-server/releases.atom",
+      "id": "mysql",
+      "name": "MySQL",
+      "note": "Oracle公式ブログは403のためGitHub Releasesを採用。Cluster系リリースを除外",
+      "site_url": "https://www.mysql.com/"
+    },
+    {
+      "cap": 10,
+      "category": "db",
+      "enabled": true,
+      "feed_url": "https://mariadb.org/feed/",
+      "id": "mariadb",
+      "name": "MariaDB",
+      "site_url": "https://mariadb.org/"
+    },
+    {
+      "cap": 15,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://aws.amazon.com/security/security-bulletins/rss/feed/",
+      "id": "aws-security",
+      "name": "AWS セキュリティ速報",
+      "site_url": "https://aws.amazon.com/security/security-bulletins/",
+      "force_security": true
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+      "id": "aws-whats-new",
+      "name": "AWS What's New",
+      "note": "発信量が多いため上限を小さく設定",
+      "site_url": "https://aws.amazon.com/about-aws/whats-new/"
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://blog.cloudflare.com/rss/",
+      "id": "cloudflare",
+      "name": "Cloudflare ブログ",
+      "site_url": "https://blog.cloudflare.com/"
+    },
+    {
+      "cap": 15,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://developers.cloudflare.com/changelog/rss/index.xml",
+      "id": "cloudflare-changelog",
+      "name": "Cloudflare Changelog",
+      "site_url": "https://developers.cloudflare.com/changelog/"
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://blog.google/technology/developers/rss/",
+      "id": "google-developers",
+      "name": "Google Developers",
+      "site_url": "https://blog.google/technology/developers/",
+      "note": "developers.googleblog.com のフィードは日付が含まれないため、Google公式ブログの開発者カテゴリRSSを採用"
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://feeds.feedburner.com/GoogleOnlineSecurityBlog",
+      "id": "google-security",
+      "name": "Google Security",
+      "note": "取得はできるが最新記事が2026-04-23で更新が止まっている模様",
+      "site_url": "https://security.googleblog.com/",
+      "force_security": true
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://engineering.fb.com/feed/",
+      "id": "meta-engineering",
+      "name": "Meta Engineering",
+      "site_url": "https://engineering.fb.com/"
+    },
+    {
+      "cap": 10,
+      "category": "cloud",
+      "enabled": true,
+      "feed_url": "https://developers.facebook.com/blog/feed/",
+      "id": "meta-developers",
+      "name": "Meta for Developers",
+      "site_url": "https://developers.facebook.com/blog/"
+    }
+  ]
+}
