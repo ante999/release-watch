@@ -410,8 +410,8 @@
       "feed_url": "https://note.com/pfn/rss",
       "site_url": "https://www.preferred.jp/ja/news/",
       "cap": 10,
-      "enabled": true,
-      "note": "公式サイトにRSSが無いため、公式noteのRSSを代替採用（検証時点で2件、最新2026-04）"
+      "enabled": false,
+      "note": "無効化（2026-12-18）: note.com/pfn はPreferred Networksとは無関係の個人アカウント（にじさんじ同人イベントの記事）だったため。公式サイト preferred.jp にRSSは確認できず。"
     },
     {
       "id": "sakana-ai",
