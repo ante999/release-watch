@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+# 生成物。GitHub Actions で生成して公開するため、リポジトリには含めない
+public/feed.json
