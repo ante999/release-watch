@@ -7,6 +7,10 @@ feeds.json に定義された RSS / Atom フィードを取得し、正規化し
 使い方:
     python collector.py [--feeds feeds.json] [--output public/feed.json]
 
+通常実行では feeds.json から feed.json を生成し、同じフォルダに
+feeds-ai.json があれば ai-feed.json も生成する。feeds-ai.json が無い場合は
+従来通り feed.json のみを生成する。
+
 取得に失敗した情報源があっても全体は止めず、sources[].status に記録して続行する。
 終了コードは、設定ファイルが読めない等の致命的エラーの場合のみ非0。
 """
@@ -19,6 +23,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -95,6 +100,9 @@ def normalize_entries(feed_def: dict, parsed) -> list[dict]:
     for entry in parsed.entries:
         title = _WS_RE.sub(" ", html.unescape(getattr(entry, "title", "") or "")).strip()
         link = (getattr(entry, "link", "") or "").strip()
+        if link and not link.startswith(("http://", "https://")):
+            # Sakana AIのように相対リンクのAtomフィードがあるため絶対URL化する。
+            link = urllib.parse.urljoin(feed_def["feed_url"], link)
         if not title or not link.startswith(("http://", "https://")):
             continue
         raw_summary = getattr(entry, "summary", "") or ""
@@ -171,16 +179,12 @@ def collect_one(feed_def: dict) -> tuple[dict, list[dict]]:
     return status, items
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="release-watch collector")
-    parser.add_argument("--feeds", default=str(Path(__file__).parent / "feeds.json"))
-    parser.add_argument("--output", default=str(Path(__file__).parent / "public" / "feed.json"))
-    args = parser.parse_args()
-
+def collect_config(feeds_path: Path, out_path: Path) -> int:
+    """1つのfeeds定義を収集してJSONを書き出す。致命的エラー時のみ非0。"""
     try:
-        config = json.loads(Path(args.feeds).read_text(encoding="utf-8"))
+        config = json.loads(feeds_path.read_text(encoding="utf-8"))
     except Exception as exc:
-        print(f"feeds定義が読めません: {exc}", file=sys.stderr)
+        print(f"feeds定義が読めません ({feeds_path}): {exc}", file=sys.stderr)
         return 1
 
     categories = config.get("categories", [])
@@ -215,7 +219,6 @@ def main() -> int:
         "sources": sources,
         "items": deduped,
     }
-    out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -223,6 +226,29 @@ def main() -> int:
     security_count = sum(1 for i in deduped if i["security"])
     print(f"\nDone: {ok_count}/{len(sources)} sources ok, "
           f"{len(deduped)} items ({security_count} security) -> {out_path}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="release-watch collector")
+    parser.add_argument("--feeds", default=str(Path(__file__).parent / "feeds.json"))
+    parser.add_argument(
+        "--feeds-ai",
+        default=str(Path(__file__).parent / "feeds-ai.json"),
+        help="AIサービス情報源定義。存在する場合のみ ai-feed.json も生成する",
+    )
+    parser.add_argument("--output", default=str(Path(__file__).parent / "public" / "feed.json"))
+    args = parser.parse_args()
+
+    out_path = Path(args.output)
+    result = collect_config(Path(args.feeds), out_path)
+    if result != 0:
+        return result
+
+    feeds_ai_path = Path(args.feeds_ai)
+    if feeds_ai_path.exists():
+        print(f"\nCollecting AI feeds from {feeds_ai_path}")
+        return collect_config(feeds_ai_path, out_path.parent / "ai-feed.json")
     return 0
 
 
