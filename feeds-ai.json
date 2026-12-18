@@ -39,7 +39,10 @@
       "site_url": "https://ai.meta.com/blog/",
       "cap": 10,
       "enabled": true,
-      "note": "ai.meta.com/blog に公式フィードが無いため、Meta公式Engineeringブログを採用"
+      "note": "ai.meta.com/blog に公式フィードが無いため、Meta公式Engineeringブログを採用",
+      "allowed_link_domains": [
+        "engineering.fb.com"
+      ]
     },
     {
       "id": "microsoft-azure-ai",
@@ -49,7 +52,10 @@
       "site_url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/",
       "cap": 10,
       "enabled": true,
-      "note": "旧Microsoft AIブログRSSは410終了のため、Azure公式ブログのAI+MLカテゴリを採用"
+      "note": "旧Microsoft AIブログRSSは410終了のため、Azure公式ブログのAI+MLカテゴリを採用",
+      "allowed_link_domains": [
+        "techcommunity.microsoft.com"
+      ]
     },
     {
       "id": "amazon-aws-ml",
@@ -152,7 +158,7 @@
       "site_url": "https://x.ai/news",
       "cap": 10,
       "enabled": true,
-      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-09で、更新遅延の可能性あり"
+      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-09で、更新遅延の可能性あり コミュニティ生成フィードのため鮮度に遅れあり（2026-12-18監査時点の最新記事はxAI 2026-09-28、Perplexity 2026-10-07）。"
     },
     {
       "id": "perplexity",
@@ -162,7 +168,7 @@
       "site_url": "https://www.perplexity.ai/hub/blog",
       "cap": 10,
       "enabled": true,
-      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-10で、更新遅延の可能性あり"
+      "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-10で、更新遅延の可能性あり コミュニティ生成フィードのため鮮度に遅れあり（2026-12-18監査時点の最新記事はxAI 2026-09-28、Perplexity 2026-10-07）。"
     },
     {
       "id": "mistral-ai",
@@ -201,7 +207,10 @@
       "site_url": "https://www.deepseek.com/",
       "cap": 10,
       "enabled": true,
-      "note": "公式ニュースRSSを確認できないため、公式GitHubのDeepSeek-R1 Releases Atomを代替採用（検証時点で1件）"
+      "note": "公式ニュースRSSを確認できないため、公式GitHubのDeepSeek-R1 Releases Atomを代替採用（検証時点で1件）",
+      "allowed_link_domains": [
+        "github.com"
+      ]
     },
     {
       "id": "alibaba-qwen",
@@ -210,8 +219,8 @@
       "feed_url": "https://qwenlm.github.io/blog/index.xml",
       "site_url": "https://qwenlm.github.io/blog/",
       "cap": 10,
-      "enabled": true,
-      "note": "公式ブログRSSは取得可能。検証時点の最新記事は2025-09"
+      "enabled": false,
+      "note": "無効化（2026-12-18監査）: 公式ブログ qwenlm.github.io は2025-09-23を最後に更新停止。現行の公式RSSが確認できないため。"
     },
     {
       "id": "moonshot-ai",
@@ -335,7 +344,10 @@
       "feed_url": "https://github.blog/changelog/label/copilot/feed/",
       "site_url": "https://github.blog/changelog/",
       "cap": 15,
-      "enabled": true
+      "enabled": true,
+      "allowed_link_domains": [
+        "blog.github.com"
+      ]
     },
     {
       "id": "replit",
