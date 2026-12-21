@@ -28,7 +28,7 @@
       "category": "platform",
       "feed_url": "https://blog.google/technology/ai/rss/",
       "site_url": "https://blog.google/technology/ai/",
-      "cap": 15,
+      "cap": 30,
       "enabled": true
     },
     {
@@ -37,7 +37,7 @@
       "category": "platform",
       "feed_url": "https://engineering.fb.com/feed/",
       "site_url": "https://ai.meta.com/blog/",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "ai.meta.com/blog に公式フィードが無いため、Meta公式Engineeringブログを採用",
       "allowed_link_domains": [
@@ -50,7 +50,7 @@
       "category": "platform",
       "feed_url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/feed/",
       "site_url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "旧Microsoft AIブログRSSは410終了のため、Azure公式ブログのAI+MLカテゴリを採用",
       "allowed_link_domains": [
@@ -63,7 +63,7 @@
       "category": "platform",
       "feed_url": "https://aws.amazon.com/blogs/machine-learning/feed/",
       "site_url": "https://aws.amazon.com/blogs/machine-learning/",
-      "cap": 10,
+      "cap": 30,
       "enabled": true
     },
     {
@@ -136,7 +136,7 @@
       "category": "lab",
       "feed_url": "https://openai.com/news/rss.xml",
       "site_url": "https://openai.com/news/",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "公式RSSは約900KBと大きいためcapを10に設定"
     },
@@ -146,7 +146,7 @@
       "category": "lab",
       "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
       "site_url": "https://www.anthropic.com/news",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "公式RSSが無いため、公式ニュースルームから生成されるコミュニティ維持フィードを代替採用。非公式のため停止・遅延の可能性あり"
     },
@@ -156,7 +156,7 @@
       "category": "lab",
       "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_xainews.xml",
       "site_url": "https://x.ai/news",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-09で、更新遅延の可能性あり コミュニティ生成フィードのため鮮度に遅れあり（2026-12-18監査時点の最新記事はxAI 2026-09-28、Perplexity 2026-10-07）。"
     },
@@ -166,7 +166,7 @@
       "category": "lab",
       "feed_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_perplexity_hub.xml",
       "site_url": "https://www.perplexity.ai/hub/blog",
-      "cap": 10,
+      "cap": 30,
       "enabled": true,
       "note": "公式RSSが無いためコミュニティ生成フィードを代替採用。検証時点の最新記事は2026-10で、更新遅延の可能性あり コミュニティ生成フィードのため鮮度に遅れあり（2026-12-18監査時点の最新記事はxAI 2026-09-28、Perplexity 2026-10-07）。"
     },
@@ -176,7 +176,7 @@
       "category": "lab",
       "feed_url": "https://mistral.ai/news/rss",
       "site_url": "https://mistral.ai/news/",
-      "cap": 10,
+      "cap": 30,
       "enabled": true
     },
     {
@@ -325,7 +325,7 @@
       "category": "dev",
       "feed_url": "https://huggingface.co/blog/feed.xml",
       "site_url": "https://huggingface.co/blog",
-      "cap": 10,
+      "cap": 30,
       "enabled": true
     },
     {
@@ -343,7 +343,7 @@
       "category": "dev",
       "feed_url": "https://github.blog/changelog/label/copilot/feed/",
       "site_url": "https://github.blog/changelog/",
-      "cap": 15,
+      "cap": 30,
       "enabled": true,
       "allowed_link_domains": [
         "blog.github.com"
@@ -412,7 +412,7 @@
       "category": "dev",
       "feed_url": "https://vercel.com/atom",
       "site_url": "https://vercel.com/blog",
-      "cap": 10,
+      "cap": 30,
       "enabled": true
     },
     {
