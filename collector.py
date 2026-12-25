@@ -37,6 +37,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+import gzip
+
 import feedparser
 
 USER_AGENT = "release-watch/0.1 (+https://it2.tokushima.jp/release-watch/)"
@@ -76,7 +78,13 @@ def fetch_feed(url: str) -> bytes:
         )
         try:
             with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SEC) as resp:
-                return resp.read()
+                body = resp.read()
+                # DeepMind等、Accept-Encodingを送っていないのにgzip圧縮で
+                # 返すサーバーがある（2026-12-25実測）。そのままでは
+                # XMLとして読めないため、gzipなら展開する。
+                if body[:2] == b"\x1f\x8b":
+                    body = gzip.decompress(body)
+                return body
         except urllib.error.HTTPError:
             raise  # 4xx/5xx はリトライしても直らないことが多いので即時失敗
         except Exception as exc:  # タイムアウト、接続切断など
