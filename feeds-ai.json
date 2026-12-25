@@ -521,6 +521,18 @@
       "source_type": "html_list",
       "parser": "consensus_blog",
       "note": "公式RSSが無いため公式ブログ一覧から自前抽出（2026-12-25検証8件・最新2026-12-15）。一覧掲載は最新分のみ、ページ構造変更で抽出失敗の可能性あり"
+    },
+    {
+      "id": "openevidence",
+      "name": "OpenEvidence",
+      "category": "research",
+      "feed_url": "https://www.openevidence.com/news",
+      "site_url": "https://www.openevidence.com/news",
+      "cap": 10,
+      "enabled": true,
+      "source_type": "html_list",
+      "parser": "openevidence_news",
+      "note": "公式RSSが無いため公式ニュース一覧の埋め込みデータから自前抽出（2026-12-25検証94件・最新2026-12-10）。ページ構造変更で抽出失敗の可能性あり"
     }
   ]
 }

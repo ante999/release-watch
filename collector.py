@@ -247,9 +247,84 @@ def parse_consensus_blog(feed_def: dict, body: bytes) -> list[dict]:
     return list(items.values())
 
 
+_RSC_SEGMENT_RE = re.compile(r'self\.__next_f\.push\(\[1,(".*?")\]\)', re.S)
+
+
+def parse_openevidence_news(feed_def: dict, body: bytes) -> list[dict]:
+    """OpenEvidence公式ニュース（Next.js製）の一覧から記事を抽出する。
+
+    一覧の記事データはRSCペイロード内の "articles" 配列
+    （slug/title/description/dt_posted/visible）に94件分入っている。
+    文字列リテラルをJSONとして復号してから配列を取り出す。
+    """
+    text = body.decode("utf-8", "replace")
+    segments = []
+    for match in _RSC_SEGMENT_RE.finditer(text):
+        try:
+            segments.append(json.loads(match.group(1)))
+        except (ValueError, TypeError):
+            continue
+    joined = "".join(segments)
+    marker = joined.find('"articles":[')
+    if marker < 0:
+        return []
+    start = joined.find("[", marker)
+    depth = 0
+    in_string = False
+    escaped = False
+    articles = None
+    for pos in range(start, len(joined)):
+        char = joined[pos]
+        if escaped:
+            escaped = False
+            continue
+        if char == "\\":
+            escaped = True
+            continue
+        if char == '"':
+            in_string = not in_string
+            continue
+        if in_string:
+            continue
+        if char == "[":
+            depth += 1
+        elif char == "]":
+            depth -= 1
+            if depth == 0:
+                try:
+                    articles = json.loads(joined[start:pos + 1])
+                except ValueError:
+                    return []
+                break
+    if not isinstance(articles, list):
+        return []
+    items = []
+    for article in articles:
+        if not isinstance(article, dict) or not article.get("visible", True):
+            continue
+        slug = (article.get("slug") or "").strip()
+        title = _clean_html_text(article.get("title") or "")
+        if not slug or not title:
+            continue
+        excerpt = make_excerpt(article.get("description") or "")
+        items.append({
+            "title": title,
+            "link": f"https://www.openevidence.com/announcements/{slug}",
+            "published": article.get("dt_posted") or None,
+            "excerpt": excerpt,
+            "source_id": feed_def["id"],
+            "source_name": feed_def["name"],
+            "category": feed_def["category"],
+            "security": bool(feed_def.get("force_security"))
+            or bool(SECURITY_PATTERN.search(f"{title} {excerpt}")),
+        })
+    return items
+
+
 HTML_LIST_PARSERS = {
     "elicit_blog": parse_elicit_blog,
     "consensus_blog": parse_consensus_blog,
+    "openevidence_news": parse_openevidence_news,
 }
 
 

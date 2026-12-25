@@ -239,3 +239,35 @@ class ConsensusBlogParserTest(unittest.TestCase):
         self.assertEqual(items[0]["published"], "2026-12-09T00:00:00Z")
         self.assertEqual(items[1]["published"], "2026-10-05T00:00:00Z")
         self.assertEqual(items[1]["excerpt"], "Skills are ready-to-run workflows.")
+
+
+class OpenEvidenceNewsParserTest(unittest.TestCase):
+    def test_extracts_articles_from_rsc_payload(self):
+        import json as _json
+
+        payload = (
+            'a:["$","$L29",null,{"articles":['
+            '{"slug":"sage-partnership","title":"Sage and OpenEvidence Partner",'
+            '"description":"Peer-reviewed research at the point of care.",'
+            '"visible":true,"dt_posted":"2026-12-10T00:00:00Z"},'
+            '{"slug":"hidden","title":"Hidden","visible":false,'
+            '"dt_posted":"2026-12-01T00:00:00Z"}'
+            "]}]"
+        )
+        body = (
+            "<script>self.__next_f.push([1,"
+            + _json.dumps(payload)
+            + "])</script>"
+        ).encode()
+        feed_def = {"id": "openevidence", "name": "OpenEvidence", "category": "research"}
+        items = collector.parse_openevidence_news(feed_def, body)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(
+            items[0]["link"],
+            "https://www.openevidence.com/announcements/sage-partnership",
+        )
+        self.assertEqual(items[0]["published"], "2026-12-10T00:00:00Z")
+
+    def test_missing_payload_returns_no_items(self):
+        feed_def = {"id": "openevidence", "name": "OpenEvidence", "category": "research"}
+        self.assertEqual(collector.parse_openevidence_news(feed_def, b"<html></html>"), [])
