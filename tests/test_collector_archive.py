@@ -215,3 +215,27 @@ class ElicitBlogParserTest(unittest.TestCase):
     def test_empty_page_returns_no_items(self):
         feed_def = {"id": "elicit", "name": "Elicit", "category": "research"}
         self.assertEqual(collector.parse_elicit_blog(feed_def, b"<html></html>"), [])
+
+
+class ConsensusBlogParserTest(unittest.TestCase):
+    def test_extracts_lead_and_row_cards(self):
+        body = (
+            '<a href="./our-partnership-with-bmj-group/">'
+            "<p>Company news · Dec 9, 2026</p>"
+            "<h2>Announcing Our Partnership with BMJ Group</h2></a>"
+            '<a href="./introducing-skills/">'
+            "<p>Company news</p><h3>Introducing Skills: Research on Repeat</h3>"
+            "<p>Skills are ready-to-run workflows.</p><p>Oct 5, 2026</p></a>"
+            '<a href="./introducing-skills/">'
+            "<h3>Introducing Skills: Research on Repeat</h3><p>Oct 5, 2026</p></a>"
+        ).encode()
+        feed_def = {"id": "consensus", "name": "Consensus", "category": "research"}
+        items = collector.parse_consensus_blog(feed_def, body)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(
+            items[0]["link"],
+            "https://consensus.app/home/blog/our-partnership-with-bmj-group/",
+        )
+        self.assertEqual(items[0]["published"], "2026-12-09T00:00:00Z")
+        self.assertEqual(items[1]["published"], "2026-10-05T00:00:00Z")
+        self.assertEqual(items[1]["excerpt"], "Skills are ready-to-run workflows.")

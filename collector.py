@@ -197,8 +197,59 @@ def parse_elicit_blog(feed_def: dict, body: bytes) -> list[dict]:
     return list(items.values())
 
 
+_CONSENSUS_CARD_RE = re.compile(
+    r'<a[^>]+href="\./([a-z0-9][a-z0-9\-]*)/"[^>]*>(.*?)</a>', re.S
+)
+_DATE_TEXT_RE = re.compile(
+    r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), (20\d\d)"
+)
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+)}
+
+
+def parse_consensus_blog(feed_def: dict, body: bytes) -> list[dict]:
+    """Consensus公式ブログ（Framer製）の一覧から記事を抽出する。
+
+    カードは ./<slug>/ へのリンクで、リンク内にカテゴリ・日付
+    （Dec 9, 2026 形式）・見出しタイトル・抜粋が入る。
+    一覧に載るのは最新8件程度で、特集枠と重複するため slug で除去する。
+    """
+    text = body.decode("utf-8", "replace")
+    items: dict[str, dict] = {}
+    for slug, inner in _CONSENSUS_CARD_RE.findall(text):
+        if slug in items:
+            continue
+        heading = _HEADING_RE.search(inner)
+        title = _clean_html_text(heading.group(1)) if heading else ""
+        card_text = _clean_html_text(inner)
+        date_match = _DATE_TEXT_RE.search(card_text)
+        if not title or not date_match:
+            continue
+        month, day, year = date_match.groups()
+        published = f"{year}-{_MONTHS[month]:02d}-{int(day):02d}T00:00:00Z"
+        excerpt = card_text
+        if title in excerpt:
+            excerpt = excerpt.split(title, 1)[1].strip()
+        excerpt = _DATE_TEXT_RE.sub("", excerpt).strip(" ·")
+        items[slug] = {
+            "title": title,
+            "link": f"https://consensus.app/home/blog/{slug}/",
+            "published": published,
+            "excerpt": make_excerpt(excerpt),
+            "source_id": feed_def["id"],
+            "source_name": feed_def["name"],
+            "category": feed_def["category"],
+            "security": bool(feed_def.get("force_security"))
+            or bool(SECURITY_PATTERN.search(f"{title} {excerpt}")),
+        }
+    return list(items.values())
+
+
 HTML_LIST_PARSERS = {
     "elicit_blog": parse_elicit_blog,
+    "consensus_blog": parse_consensus_blog,
 }
 
 

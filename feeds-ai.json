@@ -509,6 +509,18 @@
       "source_type": "html_list",
       "parser": "elicit_blog",
       "note": "公式RSSが無いため公式ブログ一覧から自前抽出（2026-12-25検証55件・最新2026-12-23）。ページ構造変更で抽出失敗の可能性あり"
+    },
+    {
+      "id": "consensus",
+      "name": "Consensus",
+      "category": "research",
+      "feed_url": "https://consensus.app/home/blog/",
+      "site_url": "https://consensus.app/home/blog/",
+      "cap": 10,
+      "enabled": true,
+      "source_type": "html_list",
+      "parser": "consensus_blog",
+      "note": "公式RSSが無いため公式ブログ一覧から自前抽出（2026-12-25検証8件・最新2026-12-15）。一覧掲載は最新分のみ、ページ構造変更で抽出失敗の可能性あり"
     }
   ]
 }
