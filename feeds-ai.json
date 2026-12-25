@@ -497,6 +497,18 @@
       "cap": 10,
       "enabled": true,
       "note": "学術論文メタデータ基盤の公式ブログRSS（2026-12-25実測10件・最新2026-12-21）"
+    },
+    {
+      "id": "elicit",
+      "name": "Elicit",
+      "category": "research",
+      "feed_url": "https://elicit.com/blog",
+      "site_url": "https://elicit.com/blog",
+      "cap": 10,
+      "enabled": true,
+      "source_type": "html_list",
+      "parser": "elicit_blog",
+      "note": "公式RSSが無いため公式ブログ一覧から自前抽出（2026-12-25検証55件・最新2026-12-23）。ページ構造変更で抽出失敗の可能性あり"
     }
   ]
 }

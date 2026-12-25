@@ -146,6 +146,62 @@ def normalize_entries(feed_def: dict, parsed) -> list[dict]:
     return items
 
 
+# --- 公式RSSが無いブログの一覧ページから記事を抽出する自前フィード生成 ---
+# 情報源定義に source_type: "html_list" と parser 名を書くと、
+# feed_url の一覧ページを取得して下記パーサーで記事化する。
+# ページ構造が変わると抽出0件になり、情報源エラーとして表示される
+# （前回分はアーカイブから表示補完されるため、静かに消えることはない）。
+
+_ELICIT_CARD_RE = re.compile(
+    r'<time datetime="(\d{4}-\d{2}-\d{2})T[^"]*">.*?</time>'
+    r'(?:(?!</time>).)*?'
+    r'<a[^>]+href="\./blog/([a-z0-9][a-z0-9\-]*)"[^>]*>(.*?)</a>',
+    re.S,
+)
+_HEADING_RE = re.compile(r"<h[23][^>]*>(.*?)</h[23]>", re.S)
+
+
+def _clean_html_text(raw: str) -> str:
+    return html.unescape(_WS_RE.sub(" ", _TAG_RE.sub(" ", raw))).strip()
+
+
+def parse_elicit_blog(feed_def: dict, body: bytes) -> list[dict]:
+    """Elicit公式ブログ（Framer製）の一覧から記事を抽出する。
+
+    カードは <time datetime="ISO"> の後に記事リンク（./blog/<slug>）が
+    続く構造。タイトルはリンク内の見出し、抜粋はその後ろのテキスト。
+    特集枠と一覧で重複するため slug で重複除去する。
+    """
+    text = body.decode("utf-8", "replace")
+    items: dict[str, dict] = {}
+    for date, slug, inner in _ELICIT_CARD_RE.findall(text):
+        if slug in items:
+            continue
+        heading = _HEADING_RE.search(inner)
+        title = _clean_html_text(heading.group(1)) if heading else ""
+        rest = _clean_html_text(inner)
+        excerpt = rest[len(title):].strip() if title and rest.startswith(title) else rest
+        if not title:
+            continue
+        items[slug] = {
+            "title": title,
+            "link": f"https://elicit.com/blog/{slug}",
+            "published": f"{date}T00:00:00Z",
+            "excerpt": make_excerpt(excerpt),
+            "source_id": feed_def["id"],
+            "source_name": feed_def["name"],
+            "category": feed_def["category"],
+            "security": bool(feed_def.get("force_security"))
+            or bool(SECURITY_PATTERN.search(f"{title} {excerpt}")),
+        }
+    return list(items.values())
+
+
+HTML_LIST_PARSERS = {
+    "elicit_blog": parse_elicit_blog,
+}
+
+
 def sort_key(item: dict):
     # 日付降順。日付なし(None)は最後。
     return (item.get("published") is not None, item.get("published") or "")
@@ -307,14 +363,27 @@ def collect_one(feed_def: dict) -> tuple[dict, list[dict]]:
         status.update(status="error", error=f"{type(exc).__name__}: {exc}")
         return status, []
 
-    parsed = feedparser.parse(body)
-    items = normalize_entries(feed_def, parsed)
-    if not items:
-        detail = "フィードから記事を取得できませんでした"
-        if parsed.bozo and getattr(parsed, "bozo_exception", None):
-            detail += f" ({type(parsed.bozo_exception).__name__}: {parsed.bozo_exception})"
-        status.update(status="error", error=detail)
-        return status, []
+    if feed_def.get("source_type") == "html_list":
+        parser = HTML_LIST_PARSERS.get(feed_def.get("parser", ""))
+        if parser is None:
+            status.update(status="error", error="自前フィード生成のパーサーが未定義です")
+            return status, []
+        items = parser(feed_def, body)
+        if not items:
+            status.update(
+                status="error",
+                error="一覧ページから記事を抽出できませんでした（ページ構造変更の可能性）",
+            )
+            return status, []
+    else:
+        parsed = feedparser.parse(body)
+        items = normalize_entries(feed_def, parsed)
+        if not items:
+            detail = "フィードから記事を取得できませんでした"
+            if parsed.bozo and getattr(parsed, "bozo_exception", None):
+                detail += f" ({type(parsed.bozo_exception).__name__}: {parsed.bozo_exception})"
+            status.update(status="error", error=detail)
+            return status, []
 
     # 情報源ごとの除外パターン（例: Next.js の canary）。
     # 全件除外になってしまう場合は、情報源が空に見えないよう除外を無効化する。

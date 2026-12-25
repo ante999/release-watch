@@ -190,3 +190,28 @@ class CollectConfigArchiveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ElicitBlogParserTest(unittest.TestCase):
+    def test_extracts_cards_and_dedupes(self):
+        body = (
+            '<time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time>'
+            '<a href="./blog/elicit-sage-partnership"><h2>Elicit and Sage partner</h2>'
+            "<p>Full text of journals</p></a>"
+            '<time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time>'
+            '<a href="./blog/elicit-sage-partnership"><h2>Elicit and Sage partner</h2></a>'
+            '<time datetime="2026-12-21T00:00:00.000Z">Dec 21, 2026</time>'
+            '<a href="./blog/scaling-grantmaking"><h3>Scaling Grantmaking</h3>'
+            "<p>Can AI help?</p></a>"
+        ).encode()
+        feed_def = {"id": "elicit", "name": "Elicit", "category": "research"}
+        items = collector.parse_elicit_blog(feed_def, body)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["link"], "https://elicit.com/blog/elicit-sage-partnership")
+        self.assertEqual(items[0]["published"], "2026-12-23T00:00:00Z")
+        self.assertEqual(items[0]["excerpt"], "Full text of journals")
+        self.assertEqual(items[1]["title"], "Scaling Grantmaking")
+
+    def test_empty_page_returns_no_items(self):
+        feed_def = {"id": "elicit", "name": "Elicit", "category": "research"}
+        self.assertEqual(collector.parse_elicit_blog(feed_def, b"<html></html>"), [])
