@@ -17,6 +17,10 @@
       "label": "開発・オープンソース"
     },
     {
+      "id": "research",
+      "label": "研究・科学"
+    },
+    {
       "id": "japan",
       "label": "日本"
     }
@@ -453,6 +457,46 @@
       "cap": 10,
       "enabled": false,
       "note": "公式サイトのRSS候補は接続切断、note RSSも記事0件のため無効"
+    },
+    {
+      "id": "allen-ai",
+      "name": "Allen AI (Ai2)",
+      "category": "research",
+      "feed_url": "https://allenai.org/rss.xml",
+      "site_url": "https://allenai.org/blog",
+      "cap": 10,
+      "enabled": true,
+      "note": "Semantic Scholar運営元。公式ブログRSS（2026-12-25実測25件・最新2026-12-17）"
+    },
+    {
+      "id": "google-deepmind",
+      "name": "Google DeepMind",
+      "category": "research",
+      "feed_url": "https://deepmind.google/blog/rss.xml",
+      "site_url": "https://deepmind.google/blog/",
+      "cap": 10,
+      "enabled": true,
+      "note": "公式ブログRSS（2026-12-25実測100件・最新2026-12-22）。AlphaFold・科学研究支援の発表を含む"
+    },
+    {
+      "id": "embl",
+      "name": "EMBL",
+      "category": "research",
+      "feed_url": "https://www.embl.org/news/feed/",
+      "site_url": "https://www.embl.org/news/",
+      "cap": 10,
+      "enabled": true,
+      "note": "欧州分子生物学研究所の公式ニュースRSS（2026-12-25実測10件・最新2026-12-22）。ChEMBL・Europe PMC親機関"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex",
+      "category": "research",
+      "feed_url": "https://blog.openalex.org/feed/",
+      "site_url": "https://blog.openalex.org/",
+      "cap": 10,
+      "enabled": true,
+      "note": "学術論文メタデータ基盤の公式ブログRSS（2026-12-25実測10件・最新2026-12-21）"
     }
   ]
 }
