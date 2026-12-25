@@ -4,3 +4,5 @@ __pycache__/
 # 生成物。GitHub Actions で生成して公開するため、リポジトリには含めない
 public/feed.json
 public/ai-feed.json
+public/feed-archive.json
+public/ai-feed-archive.json

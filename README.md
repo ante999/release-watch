@@ -23,7 +23,9 @@
 | `requirements.txt` | Python依存（feedparser） |
 | `.github/workflows/collect.yml` | 3時間ごとの定期収集と公開 |
 | `public/index.html` | 公開先のトップに置く説明ページ |
-| `public/feed.json` / `public/ai-feed.json` | 生成物（Git管理外。Actionsで生成して公開） |
+| `public/feed.json` / `public/ai-feed.json` | 表示用生成物（情報源ごとの上限内の最新分。Git管理外） |
+| `public/feed-archive.json` / `public/ai-feed-archive.json` | 無期限アーカイブ生成物（過去分をマージ蓄積。Git管理外） |
+| `tests/test_collector_archive.py` | アーカイブのマージ・前回分保持の単体テスト |
 | `tools/probe_feeds.py` | フィードURL候補の取得・パース検証用ツール |
 
 ## 情報源の追加・削除
@@ -54,14 +56,34 @@
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python collector.py
-# -> public/feed.json と public/ai-feed.json が生成される
+# -> public/feed.json / public/ai-feed.json と各アーカイブJSONが生成される
 ```
 
-オプション: `--feeds <path>`（定義ファイル）、`--feeds-ai <path>`（AI定義ファイル。存在する場合のみ同じ出力フォルダへ `ai-feed.json` も生成）、`--output <path>`（出力先）。
+オプション: `--feeds <path>`（定義ファイル）、`--feeds-ai <path>`（AI定義ファイル。存在する場合のみ同じ出力フォルダへ `ai-feed.json` も生成）、`--output <path>`（出力先）、`--previous-base-url <url>`（公開中の前回JSONのベースURL。空文字で前回分なし、ローカル検証用）。
 
 取得に失敗した情報源があっても全体は止まらず、`sources[].status` に
-`error` と理由が記録される。終了コードが非0になるのは定義ファイルが
-読めない等の致命的エラーの場合のみ。
+`error` と理由が記録され、その情報源の表示分は前回分で補われる
+（`sources[].carried_over: true`、`fetched_item_count` は今回取得件数）。
+終了コードが非0になるのは定義ファイルが読めない場合と、前回アーカイブが
+取得できない・壊れている場合（アーカイブを切り捨てて上書きしないため
+収集を中止し、公開中の旧データを残す）のみ。
+
+## 無期限アーカイブ
+
+表示用JSONは情報源ごとの上限（`cap`）で切った最新分だけを含むため、
+上限から押し出された記事はそのままでは表示・検索から消える。
+これを防ぐため、収集のたびに公開中の前回アーカイブと前回表示用JSON、
+今回収集分を `link` で重複除去してマージし、
+`feed-archive.json` / `ai-feed-archive.json` として公開する。
+保持期間の上限は設けない（無期限）。初回は前回表示用JSONを種として開始する。
+
+アーカイブJSONは表示用と同じ構造に `archive` メタ情報
+（`retention: "unlimited"`、総件数、前回件数、新規追加件数、最古・最新記事日付）
+を加えたもので、各記事には `first_seen_at`（アーカイブで初めて観測した時刻。
+アーカイブ開始前からあった記事は不明として `null`）と
+`last_seen_at`（最後に収集で確認した時刻）が付く。
+表示ページは当面表示用JSONだけを読む。過去分検索はアーカイブJSONを
+検索時に読み込む形で後段追加する。
 
 ## JSONスキーマ
 
@@ -100,6 +122,8 @@ python3 -m venv .venv
 ```
 
 - `items` は `link` で重複除去済み、日付降順（日付なしは最後）。
+- `sources[].item_count` は表示件数、`fetched_item_count` は今回取得件数。
+  取得失敗を前回分で補った場合は `carried_over: true`。
 - `security` は title + excerpt へのキーワード判定
   （security / CVE-xxxx / vulnerability / 脆弱性 / セキュリティ / patch / パッチ）。
   `force_security: true` の情報源は全件 `true`。
@@ -111,7 +135,8 @@ python3 -m venv .venv
 - `.github/workflows/collect.yml` が3時間ごと（毎時17分基準で `17 */3 * * *`）と
   手動実行で collector を回し、`public/` を Pages へデプロイする。
 - 事前にリポジトリの Settings > Pages で Source を **GitHub Actions** にしておくこと。
-- 公開URLは `https://ante999.github.io/release-watch/feed.json` と `https://ante999.github.io/release-watch/ai-feed.json`。
+- 公開URLは `https://ante999.github.io/release-watch/feed.json` と `https://ante999.github.io/release-watch/ai-feed.json`、
+  アーカイブは同フォルダの `feed-archive.json` と `ai-feed-archive.json`。
   表示ページ側の取得URL定数はこの値を指す。
 
 リポジトリを非公開にする場合は GitHub Pages が使えない。その場合は

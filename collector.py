@@ -11,7 +11,16 @@ feeds.json に定義された RSS / Atom フィードを取得し、正規化し
 feeds-ai.json があれば ai-feed.json も生成する。feeds-ai.json が無い場合は
 従来通り feed.json のみを生成する。
 
+表示用JSON（feed.json / ai-feed.json）は情報源ごとの上限で切った最新分だけを
+含む。これとは別に、無期限アーカイブ（feed-archive.json /
+ai-feed-archive.json）を生成する。アーカイブは公開中の前回アーカイブと
+前回表示用JSON、今回収集分を link で重複除去してマージするため、上限から
+押し出された記事も消えない。初回は前回表示用JSONを種として開始する。
+
 取得に失敗した情報源があっても全体は止めず、sources[].status に記録して続行する。
+その情報源の表示分は前回分（アーカイブ内の最新分）で補う。
+前回アーカイブが取得できない・壊れている場合は、アーカイブを切り捨てて
+上書きしないよう収集を中止して非0で終了する（公開中の旧データが残る）。
 終了コードは、設定ファイルが読めない等の致命的エラーの場合のみ非0。
 """
 
@@ -31,6 +40,8 @@ from pathlib import Path
 import feedparser
 
 USER_AGENT = "release-watch/0.1 (+https://it2.tokushima.jp/release-watch/)"
+# 公開中の前回JSON（アーカイブのマージ元）の置き場所。
+DEFAULT_PREVIOUS_BASE_URL = "https://ante999.github.io/release-watch/"
 FETCH_TIMEOUT_SEC = 20
 FETCH_INTERVAL_SEC = 0.5  # 情報源間の礼儀正しい間隔
 RETRY_WAIT_SEC = 2.0
@@ -129,7 +140,141 @@ def normalize_entries(feed_def: dict, parsed) -> list[dict]:
 
 def sort_key(item: dict):
     # 日付降順。日付なし(None)は最後。
-    return (item["published"] is not None, item["published"] or "")
+    return (item.get("published") is not None, item.get("published") or "")
+
+
+class PreviousDataError(Exception):
+    """前回公開JSONが取得できない・壊れている（アーカイブ切り捨て防止のため中止）。"""
+
+
+def archive_filename(out_path: Path) -> str:
+    """feed.json -> feed-archive.json、ai-feed.json -> ai-feed-archive.json。"""
+    return f"{out_path.stem}-archive.json"
+
+
+def _validate_previous(data, filename: str) -> dict:
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        raise PreviousDataError(f"{filename}: items を持つJSONオブジェクトではありません")
+    for item in data["items"]:
+        if not isinstance(item, dict) or not isinstance(item.get("link"), str) or not item["link"]:
+            raise PreviousDataError(f"{filename}: link のない記事が含まれています")
+    return data
+
+
+def fetch_previous_json(base_url: str, filename: str) -> dict | None:
+    """公開中の前回JSONを取得する。404（初回・未公開）だけ None を返す。
+
+    それ以外の失敗（5xx、ネットワーク、JSON破損）は PreviousDataError。
+    ここで黙って空から再開するとアーカイブが切り捨てられてしまうため、
+    呼び出し側で収集を中止し、公開中の旧データをそのまま残す。
+    base_url が空文字の場合は前回分なしとして扱う（ローカル検証用）。
+    """
+    if not base_url:
+        return None
+    url = urllib.parse.urljoin(base_url.rstrip("/") + "/", filename)
+    try:
+        body = fetch_feed(url)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise PreviousDataError(f"{filename}: HTTP {exc.code}") from exc
+    except Exception as exc:
+        # file:// のローカル検証では未存在が URLError になる。
+        if url.startswith("file:") and isinstance(exc, urllib.error.URLError):
+            return None
+        raise PreviousDataError(f"{filename}: {type(exc).__name__}: {exc}") from exc
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except Exception as exc:
+        raise PreviousDataError(f"{filename}: JSONとして読めません ({exc})") from exc
+    return _validate_previous(data, filename)
+
+
+def merge_archive_items(
+    previous_items: list[dict],
+    current_items: list[dict],
+    now_iso: str,
+    previous_generated_at: str | None = None,
+) -> tuple[list[dict], int]:
+    """前回アーカイブ（＋前回表示分）と今回収集分を link でマージする。
+
+    保持期間の上限は設けない（無期限）。既存記事は今回収集した内容で
+    更新し、first_seen_at は保持、last_seen_at だけ進める。
+    アーカイブ開始前からあった記事の first_seen_at は不明として None のまま。
+    戻り値は (マージ済み記事リスト, 新規追加件数)。
+    """
+    merged: dict[str, dict] = {}
+    for item in previous_items:
+        entry = dict(item)
+        entry.setdefault("first_seen_at", None)
+        if not entry.get("last_seen_at"):
+            entry["last_seen_at"] = previous_generated_at
+        merged[entry["link"]] = entry
+
+    added = 0
+    for item in current_items:
+        link = item["link"]
+        if link in merged:
+            entry = merged[link]
+            first_seen_at = entry.get("first_seen_at")
+            entry.update(item)
+            entry["first_seen_at"] = first_seen_at
+            entry["last_seen_at"] = now_iso
+        else:
+            entry = dict(item)
+            entry["first_seen_at"] = now_iso
+            entry["last_seen_at"] = now_iso
+            merged[link] = entry
+            added += 1
+
+    items = sorted(merged.values(), key=sort_key, reverse=True)
+    return items, added
+
+
+def carry_over_failed_sources(
+    sources: list[dict],
+    current_items: list[dict],
+    previous_items: list[dict],
+    feed_defs: list[dict],
+) -> list[dict]:
+    """取得失敗した情報源の表示分を、前回分（アーカイブ内の最新分）で補う。
+
+    sources の item_count は表示件数に合わせ、fetched_item_count と
+    carried_over で「今回取れた件数」と区別できるようにする。
+    """
+    caps = {f["id"]: int(f.get("cap", 15)) for f in feed_defs}
+    previous_by_source: dict[str, list[dict]] = {}
+    for item in previous_items:
+        previous_by_source.setdefault(item.get("source_id", ""), []).append(item)
+    for items in previous_by_source.values():
+        items.sort(key=sort_key, reverse=True)
+
+    seen_links = {item["link"] for item in current_items}
+    carried: list[dict] = []
+    for source in sources:
+        source["fetched_item_count"] = source["item_count"]
+        source["carried_over"] = False
+        if source["status"] != "error":
+            continue
+        cap = caps.get(source["id"], 15)
+        taken = []
+        for item in previous_by_source.get(source["id"], []):
+            if len(taken) >= cap:
+                break
+            if item["link"] in seen_links:
+                continue
+            # アーカイブ専用フィールドは表示用JSONへ持ち込まない。
+            taken.append(
+                {k: v for k, v in item.items() if k not in ("first_seen_at", "last_seen_at")}
+            )
+            seen_links.add(item["link"])
+        if taken:
+            carried.extend(taken)
+            source["item_count"] = len(taken)
+            source["carried_over"] = True
+            if source.get("error"):
+                source["error"] = f"{source['error']}（前回取得分を表示中）"
+    return carried
 
 
 def collect_one(feed_def: dict) -> tuple[dict, list[dict]]:
@@ -210,8 +355,16 @@ def collect_one(feed_def: dict) -> tuple[dict, list[dict]]:
     return status, items
 
 
-def collect_config(feeds_path: Path, out_path: Path) -> int:
-    """1つのfeeds定義を収集してJSONを書き出す。致命的エラー時のみ非0。"""
+def collect_config(
+    feeds_path: Path,
+    out_path: Path,
+    previous_base_url: str = DEFAULT_PREVIOUS_BASE_URL,
+) -> int:
+    """1つのfeeds定義を収集し、表示用JSONと無期限アーカイブJSONを書き出す。
+
+    致命的エラー時のみ非0。前回アーカイブが取得できない・壊れている場合は
+    アーカイブを切り捨てて上書きしないよう、収集前に中止する。
+    """
     try:
         config = json.loads(feeds_path.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -220,6 +373,36 @@ def collect_config(feeds_path: Path, out_path: Path) -> int:
 
     categories = config.get("categories", [])
     feed_defs = [f for f in config.get("feeds", []) if f.get("enabled", True)]
+    archive_name = archive_filename(out_path)
+
+    # 前回分を先に確保する。アーカイブ未公開（404）の初回は前回表示分を種にする。
+    # 前回表示分も併せてマージ元に入れることで、アーカイブ側に欠けがあっても
+    # 直近表示分までは毎回自己修復する。
+    try:
+        previous_archive = fetch_previous_json(previous_base_url, archive_name)
+        try:
+            previous_current = fetch_previous_json(previous_base_url, out_path.name)
+        except PreviousDataError:
+            if previous_archive is None:
+                raise
+            print(f"警告: 前回表示分 {out_path.name} が取得できません。"
+                  "アーカイブのみで続行します", file=sys.stderr)
+            previous_current = None
+    except PreviousDataError as exc:
+        print(f"前回データを取得できないため中止します（アーカイブ保護）: {exc}",
+              file=sys.stderr)
+        return 1
+
+    previous_items: list[dict] = []
+    previous_generated_at = None
+    if previous_archive is not None:
+        previous_items.extend(previous_archive["items"])
+        previous_generated_at = previous_archive.get("generated_at")
+    if previous_current is not None:
+        previous_items.extend(previous_current["items"])
+        if previous_generated_at is None:
+            previous_generated_at = previous_current.get("generated_at")
+    previous_count = len({item["link"] for item in previous_items})
 
     sources = []
     all_items = []
@@ -242,21 +425,63 @@ def collect_config(feeds_path: Path, out_path: Path) -> int:
         seen.add(item["link"])
         deduped.append(item)
 
+    fresh_items = list(deduped)
+
+    # 取得失敗した情報源は前回分で補い、表示から丸ごと消えないようにする。
+    carried = carry_over_failed_sources(sources, deduped, previous_items, feed_defs)
+    if carried:
+        print(f"取得失敗情報源の前回分を {len(carried)} 件表示に補いました")
+        deduped.extend(carried)
+
     deduped.sort(key=sort_key, reverse=True)
+    generated_at = utcnow_iso()
+
+    # 無期限アーカイブ: 前回分（アーカイブ＋表示分）と今回収集分をマージ。
+    # 補った前回分は今回収集したわけではないため fresh_items だけを渡し、
+    # last_seen_at が取得失敗時にも進んでしまわないようにする。
+    archive_items, added_count = merge_archive_items(
+        previous_items, fresh_items, generated_at, previous_generated_at
+    )
+    if len(archive_items) < previous_count:
+        # マージの性質上あり得ないが、万一の切り捨てを公開前に止める。
+        print(f"アーカイブ件数が前回より減るため中止します: "
+              f"{previous_count} -> {len(archive_items)}", file=sys.stderr)
+        return 1
+    published_dates = [i["published"] for i in archive_items if i.get("published")]
 
     output = {
-        "generated_at": utcnow_iso(),
+        "generated_at": generated_at,
         "categories": categories,
         "sources": sources,
         "items": deduped,
     }
+    archive_output = {
+        "generated_at": generated_at,
+        "categories": categories,
+        "sources": sources,
+        "archive": {
+            "retention": "unlimited",
+            "item_count": len(archive_items),
+            "previous_item_count": previous_count,
+            "added_item_count": added_count,
+            "oldest_published": min(published_dates) if published_dates else None,
+            "newest_published": max(published_dates) if published_dates else None,
+        },
+        "items": archive_items,
+    }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    archive_path = out_path.parent / archive_name
+    archive_path.write_text(
+        json.dumps(archive_output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
     ok_count = sum(1 for s in sources if s["status"] == "ok")
-    security_count = sum(1 for i in deduped if i["security"])
+    security_count = sum(1 for i in deduped if i.get("security"))
     print(f"\nDone: {ok_count}/{len(sources)} sources ok, "
           f"{len(deduped)} items ({security_count} security) -> {out_path}")
+    print(f"Archive: {previous_count} -> {len(archive_items)} items "
+          f"(+{added_count} new, retention unlimited) -> {archive_path}")
     return 0
 
 
@@ -269,17 +494,25 @@ def main() -> int:
         help="AIサービス情報源定義。存在する場合のみ ai-feed.json も生成する",
     )
     parser.add_argument("--output", default=str(Path(__file__).parent / "public" / "feed.json"))
+    parser.add_argument(
+        "--previous-base-url",
+        default=DEFAULT_PREVIOUS_BASE_URL,
+        help="公開中の前回JSON（アーカイブのマージ元）のベースURL。"
+        "空文字で前回分なし（ローカル検証用）",
+    )
     args = parser.parse_args()
 
     out_path = Path(args.output)
-    result = collect_config(Path(args.feeds), out_path)
+    result = collect_config(Path(args.feeds), out_path, args.previous_base_url)
     if result != 0:
         return result
 
     feeds_ai_path = Path(args.feeds_ai)
     if feeds_ai_path.exists():
         print(f"\nCollecting AI feeds from {feeds_ai_path}")
-        return collect_config(feeds_ai_path, out_path.parent / "ai-feed.json")
+        return collect_config(
+            feeds_ai_path, out_path.parent / "ai-feed.json", args.previous_base_url
+        )
     return 0
 
 
